@@ -2,11 +2,6 @@
 
 const _ = require('lodash');
 
-/**
- * Throws an ApolloError if context body contains a bad request
- * @param contextBody - body of the context object given to the resolver
- * @throws ApolloError if the body is a bad request
- */
 function checkBadRequest(contextBody) {
   if (_.get(contextBody, 'statusCode', 200) !== 200) {
     const message = _.get(contextBody, 'error', 'Bad Request');
@@ -45,7 +40,7 @@ module.exports = {
       sent: String
     }
   `,
-  query: ``,
+  query: '',
   mutation: `
     sendLoginLink(email: String): PasswordlessSendLinkPayload!
     loginPasswordless(loginToken: String): PasswordlessLoginPayload!
@@ -54,10 +49,10 @@ module.exports = {
     Mutation: {
       sendLoginLink: {
         description: 'Send link for login to email',
-        resolverOf: 'plugins::passwordless.auth.sendLink',
+        resolverOf: 'plugin::passwordless.auth.sendLink',
         resolver: async (obj, options, { context }) => {
           context.request.body = _.toPlainObject(options);
-          await strapi.plugins['passwordless'].controllers.auth.sendLink(context);
+          await strapi.plugin('passwordless').controller('auth').sendLink(context);
           let output = context.body.toJSON ? context.body.toJSON() : context.body;
 
           checkBadRequest(output);
@@ -65,11 +60,11 @@ module.exports = {
         },
       },
       loginPasswordless: {
-        resolverOf: 'plugins::passwordless.auth.login',
+        resolverOf: 'plugin::passwordless.auth.login',
         resolver: async (obj, options, { context }) => {
           context.request.query.loginToken = options.loginToken;
 
-          await strapi.plugins['passwordless'].controllers.auth.login(context);
+          await strapi.plugin('passwordless').controller('auth').login(context);
           let output = context.body.toJSON ? context.body.toJSON() : context.body;
 
           checkBadRequest(output);

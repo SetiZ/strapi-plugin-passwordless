@@ -1,16 +1,15 @@
-import {
-  request,
-} from '@strapi/helper-plugin';
+import { getFetchClient } from '@strapi/strapi/admin';
+import { getRequestURL } from '../../../utils';
 
-import {getRequestURL} from '../../../utils';
+const { get, put } = getFetchClient();
 
 const fetchData = async () => {
-  const {settings} = await request(getRequestURL('settings'), {method: 'GET'});
-  return settings;
+  const { data } = await get(getRequestURL('settings'));
+  return data.settings;
 };
 
-const saveSettings = body => {
-  return request(getRequestURL('settings'), {method: 'PUT', body});
+const saveSettings = (body) => {
+  return put(getRequestURL('settings'), body);
 };
 
-export {fetchData, saveSettings};
+export { fetchData, saveSettings };
