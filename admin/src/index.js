@@ -1,21 +1,23 @@
 import pluginPkg from '../../package.json';
-import pluginId from './utils/pluginId';
-import {prefixPluginTranslations} from '@strapi/helper-plugin';
+import pluginId from './pluginId';
 import pluginPermissions from './permissions';
-import getTrad from "./utils/getTrad";
+import getTrad from './utils/getTrad';
 
 const pluginDescription = pluginPkg.strapi.description || pluginPkg.description;
 const name = pluginPkg.strapi.name;
 
+const prefixPluginTranslations = (trad, id) => {
+  if (!id) {
+    throw new TypeError("pluginId can't be empty");
+  }
+  return Object.keys(trad).reduce((acc, current) => {
+    acc[`${id}.${current}`] = trad[current];
+    return acc;
+  }, {});
+};
+
 export default {
   register(app) {
-    const plugin = {
-      description: pluginDescription,
-      id: pluginId,
-      enabled: true,
-      name,
-    };
-
     app.createSettingSection(
       {
         id: pluginId,
@@ -33,25 +35,26 @@ export default {
           id: 'passwordless-settings',
           to: `/settings/${pluginId}`,
           Component: async () => {
-            return await import(
-              /* webpackChunkName: "password-settings-page" */ './pages/Settings'
-              );
+            return import('./pages/Settings');
           },
           permissions: pluginPermissions.readSettings,
         },
       ]
     );
-    app.registerPlugin(plugin);
+
+    app.registerPlugin({
+      id: pluginId,
+      name,
+    });
   },
-  bootstrap(app) {
-  },
-  async registerTrads({locales}) {
+
+  bootstrap(app) {},
+
+  async registerTrads({ locales }) {
     const importedTrads = await Promise.all(
       locales.map((locale) => {
-        return import(
-          /* webpackChunkName: "passwordless-[request]" */ `./translations/${locale}.json`
-          )
-          .then(({default: data}) => {
+        return import(`./translations/${locale}.json`)
+          .then(({ default: data }) => {
             return {
               data: prefixPluginTranslations(data, pluginId),
               locale,
@@ -63,8 +66,8 @@ export default {
               locale,
             };
           });
-      }),
+      })
     );
-    return Promise.resolve(importedTrads);
-  }
+    return importedTrads;
+  },
 };
